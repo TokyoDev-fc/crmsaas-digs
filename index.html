@@ -1,0 +1,2892 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIGS CRM</title>
+
+  <style>
+    :root {
+      --black: #0b0d0f;
+      --black-2: #111417;
+      --card: #181b1f;
+      --card-2: #20242a;
+      --yellow: #ffd900;
+      --yellow-2: #ffc400;
+      --white: #fff;
+      --muted: #8b929c;
+      --border: #2a2f35;
+      --red: #e53935;
+      --orange: #ff8a00;
+      --green: #25c281;
+      --blue: #4d8dff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+      background: var(--black);
+      color: var(--white);
+      min-height: 100vh;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 250px;
+      background: #090b0d;
+      border-right: 1px solid var(--border);
+      padding: 22px 14px;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 50;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 10px 25px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      background: var(--yellow);
+      color: #090b0d;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-weight: 1000;
+      font-size: 17px;
+      transform: rotate(-3deg);
+    }
+
+    .brand strong {
+      font-size: 21px;
+      letter-spacing: -1px;
+    }
+
+    .brand span {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      margin-top: 2px;
+    }
+
+    .nav-label {
+      color: #5f6670;
+      text-transform: uppercase;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      padding: 15px 11px 7px;
+    }
+
+    .nav button {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: #aeb4bc;
+      padding: 11px 12px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-align: left;
+      margin-bottom: 3px;
+      transition: .15s;
+    }
+
+    .nav button:hover {
+      background: #15181c;
+      color: #fff;
+    }
+
+    .nav button.active {
+      background: var(--yellow);
+      color: #080a0c;
+      font-weight: 800;
+    }
+
+    .nav-icon {
+      width: 18px;
+      text-align: center;
+      font-size: 15px;
+    }
+
+    /* MAIN */
+    .main {
+      margin-left: 250px;
+      width: calc(100% - 250px);
+      min-width: 0;
+    }
+
+    .topbar {
+      height: 70px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 13, 15, .92);
+      backdrop-filter: blur(15px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .mobile-menu {
+      display: none;
+      background: transparent;
+      border: 0;
+      color: white;
+      font-size: 24px;
+    }
+
+    .topbar-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tenant {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #d9dde2;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      background: var(--yellow);
+      color: #090b0d;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 12px;
+    }
+
+    .content {
+      padding: 28px;
+      max-width: 1600px;
+      margin: auto;
+    }
+
+    /* GENERAL */
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    .page-head h1 {
+      font-size: 28px;
+      letter-spacing: -.8px;
+    }
+
+    .page-head p {
+      color: var(--muted);
+      margin-top: 5px;
+      font-size: 14px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: white;
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      transition: .15s;
+    }
+
+    .btn:hover {
+      border-color: #454c54;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--yellow);
+      color: #090b0d;
+      border-color: var(--yellow);
+    }
+
+    .btn-danger {
+      color: #ff8c89;
+      border-color: rgba(229,57,53,.3);
+    }
+
+    .btn-small {
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    input,
+    select,
+    textarea {
+      background: #101317;
+      border: 1px solid var(--border);
+      color: white;
+      border-radius: 8px;
+      padding: 10px 12px;
+      outline: none;
+      width: 100%;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--yellow);
+      box-shadow: 0 0 0 2px rgba(255,217,0,.08);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    label {
+      display: block;
+      color: #aeb4bc;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    /* DASHBOARD */
+    .periods {
+      display: flex;
+      gap: 5px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 9px;
+    }
+
+    .periods button {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .periods button.active {
+      background: var(--yellow);
+      color: #090b0d;
+      font-weight: 800;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 13px;
+      margin-bottom: 14px;
+    }
+
+    .metric {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 17px;
+    }
+
+    .metric-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .metric-icon {
+      width: 31px;
+      height: 31px;
+      border-radius: 8px;
+      background: rgba(255,217,0,.1);
+      color: var(--yellow);
+      display: grid;
+      place-items: center;
+    }
+
+    .metric-value {
+      font-size: 25px;
+      font-weight: 850;
+      margin-top: 14px;
+      letter-spacing: -.8px;
+    }
+
+    .metric-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .charts {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 16px 17px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-head h3 {
+      font-size: 14px;
+    }
+
+    .card-body {
+      padding: 17px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 260px;
+      display: block;
+    }
+
+    .empty {
+      padding: 45px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #20242a;
+      color: var(--yellow);
+      margin: 0 auto 13px;
+      font-size: 20px;
+    }
+
+    .empty h3 {
+      color: white;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .empty p {
+      font-size: 12px;
+      max-width: 380px;
+      margin: auto;
+      line-height: 1.5;
+    }
+
+    /* TABLE */
+    .table-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 16px;
+      color: #777f89;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #23272c;
+      font-size: 12px;
+      color: #d7dbe0;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tr:hover td {
+      background: rgba(255,255,255,.015);
+    }
+
+    .customer-name {
+      color: white;
+      font-weight: 750;
+    }
+
+    .customer-phone {
+      color: var(--muted);
+      margin-top: 2px;
+      font-size: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      padding: 4px 7px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 800;
+      background: #24292f;
+      color: #c6cbd2;
+    }
+
+    .badge-yellow {
+      background: rgba(255,217,0,.12);
+      color: var(--yellow);
+    }
+
+    .badge-green {
+      background: rgba(37,194,129,.12);
+      color: var(--green);
+    }
+
+    .badge-red {
+      background: rgba(229,57,53,.12);
+      color: #ff7d78;
+    }
+
+    .badge-blue {
+      background: rgba(77,141,255,.12);
+      color: #75a5ff;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 5px;
+    }
+
+    .icon-btn {
+      width: 29px;
+      height: 29px;
+      border: 1px solid var(--border);
+      background: #111418;
+      color: #adb4bd;
+      border-radius: 7px;
+    }
+
+    /* PIPELINE */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      overflow-x: auto;
+    }
+
+    .pipeline-column {
+      background: #111417;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-height: 360px;
+      padding: 10px;
+      min-width: 190px;
+    }
+
+    .pipeline-title {
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .pipeline-count {
+      background: #292e34;
+      color: #aab0b8;
+      border-radius: 20px;
+      padding: 2px 6px;
+      font-size: 9px;
+    }
+
+    .pipeline-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px;
+      margin-bottom: 7px;
+    }
+
+    .pipeline-card strong {
+      font-size: 12px;
+    }
+
+    .pipeline-card small {
+      display: block;
+      color: var(--muted);
+      margin-top: 5px;
+      font-size: 10px;
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.75);
+      backdrop-filter: blur(5px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #15181c;
+      border: 1px solid var(--border);
+      width: 100%;
+      max-width: 650px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 14px;
+      box-shadow: 0 25px 80px rgba(0,0,0,.6);
+    }
+
+    .modal-head {
+      padding: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: #15181c;
+      z-index: 2;
+    }
+
+    .modal-head h2 {
+      font-size: 17px;
+    }
+
+    .close {
+      border: 0;
+      background: transparent;
+      color: #aab0b8;
+      font-size: 22px;
+    }
+
+    .modal-body {
+      padding: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 12px;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .modal-foot {
+      padding: 15px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      position: sticky;
+      bottom: 0;
+      background: #15181c;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: #22272d;
+      border: 1px solid #3b424a;
+      color: white;
+      border-radius: 9px;
+      padding: 12px 15px;
+      font-size: 12px;
+      box-shadow: 0 15px 40px rgba(0,0,0,.4);
+      z-index: 200;
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1050px) {
+      .metrics {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .charts {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .sidebar {
+        transform: translateX(-100%);
+        transition: .2s;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main {
+        margin-left: 0;
+        width: 100%;
+      }
+
+      .mobile-menu {
+        display: block;
+      }
+
+      .topbar {
+        padding: 0 15px;
+      }
+
+      .content {
+        padding: 18px 14px;
+      }
+
+      .page-head {
+        flex-direction: column;
+      }
+
+      .metrics {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .periods {
+        overflow-x: auto;
+        width: 100%;
+      }
+
+      .periods button {
+        white-space: nowrap;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .full {
+        grid-column: auto;
+      }
+
+      .tenant {
+        display: none;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar-title {
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<div class="app">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">D</div>
+      <div>
+        <strong>DIGS</strong>
+        <span>Pizza & Esfiha · CRM</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-label">Principal</div>
+
+      <button class="active" data-page="dashboard">
+        <span class="nav-icon">⌂</span> Dashboard
+      </button>
+
+      <div class="nav-label">CRM</div>
+
+      <button data-page="customers">
+        <span class="nav-icon">♙</span> Clientes
+      </button>
+
+      <button data-page="segments">
+        <span class="nav-icon">◉</span> Segmentos
+      </button>
+
+      <button data-page="pipeline">
+        <span class="nav-icon">▥</span> Pipeline
+      </button>
+
+      <button data-page="followups">
+        <span class="nav-icon">✓</span> Follow-ups
+      </button>
+
+      <div class="nav-label">Vendas</div>
+
+      <button data-page="orders">
+        <span class="nav-icon">▤</span> Pedidos
+      </button>
+
+      <button data-page="products">
+        <span class="nav-icon">◈</span> Produtos
+      </button>
+
+      <button data-page="coupons">
+        <span class="nav-icon">%</span> Cupons
+      </button>
+
+      <div class="nav-label">Marketing</div>
+
+      <button data-page="campaigns">
+        <span class="nav-icon">↗</span> Campanhas
+      </button>
+
+      <button data-page="whatsapp">
+        <span class="nav-icon">◌</span> WhatsApp
+      </button>
+
+      <div class="nav-label">Relacionamento</div>
+
+      <button data-page="loyalty">
+        <span class="nav-icon">★</span> Fidelidade
+      </button>
+
+      <button data-page="reports">
+        <span class="nav-icon">▥</span> Relatórios
+      </button>
+
+      <div class="nav-label">Sistema</div>
+
+      <button data-page="settings">
+        <span class="nav-icon">⚙</span> Configurações
+      </button>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="mobile-menu" id="mobileMenu">☰</button>
+        <div class="topbar-title" id="pageTitle">Dashboard</div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="tenant">DIGS Pizza e Esfiha</div>
+        <div class="avatar">D</div>
+      </div>
+    </header>
+
+    <section class="content" id="content"></section>
+  </main>
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modalTitle"></h2>
+      <button class="close" onclick="closeModal()">×</button>
+    </div>
+
+    <form id="modalForm">
+      <div class="modal-body" id="modalBody"></div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   DIGS CRM
+   Persistência local para versão standalone.
+   Nenhum dado fictício é criado.
+========================================================= */
+
+const DB_KEY = "digs_crm_v1";
+
+const defaultDB = {
+  customers: [],
+  products: [],
+  orders: [],
+  followups: [],
+  coupons: [],
+  campaigns: [],
+  tags: [],
+  settings: {
+    inactiveDays: 30,
+    riskDays: 20,
+    loyaltyRule: 10
+  }
+};
+
+let db = loadDB();
+let currentPage = "dashboard";
+let editingId = null;
+let modalType = null;
+
+function loadDB() {
+  try {
+    const saved = localStorage.getItem(DB_KEY);
+    return saved ? { ...defaultDB, ...JSON.parse(saved) } : structuredClone(defaultDB);
+  } catch {
+    return structuredClone(defaultDB);
+  }
+}
+
+function saveDB() {
+  localStorage.setItem(DB_KEY, JSON.stringify(db));
+}
+
+function id() {
+  return crypto.randomUUID
+    ? crypto.randomUUID()
+    : Date.now().toString(36) + Math.random().toString(36).slice(2);
+}
+
+function money(value) {
+  return Number(value || 0).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+  });
+}
+
+function dateBR(value) {
+  if (!value) return "—";
+  return new Date(value + (value.length === 10 ? "T12:00:00" : ""))
+    .toLocaleDateString("pt-BR");
+}
+
+function escapeHTML(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function customerMetrics(customerId) {
+  const orders = db.orders.filter(
+    o => o.customerId === customerId && o.status !== "Cancelado"
+  );
+
+  const values = orders.map(o => Number(o.total || 0));
+  const total = values.reduce((a,b) => a+b, 0);
+
+  const dates = orders
+    .map(o => o.date)
+    .filter(Boolean)
+    .sort();
+
+  let frequency = null;
+
+  if (dates.length > 1) {
+    const diffs = [];
+
+    for (let i = 1; i < dates.length; i++) {
+      const a = new Date(dates[i - 1]);
+      const b = new Date(dates[i]);
+      diffs.push(Math.round((b-a) / 86400000));
+    }
+
+    frequency = Math.round(
+      diffs.reduce((a,b) => a+b, 0) / diffs.length
+    );
+  }
+
+  return {
+    orders: orders.length,
+    total,
+    average: orders.length ? total / orders.length : 0,
+    first: dates[0] || null,
+    last: dates[dates.length - 1] || null,
+    frequency
+  };
+}
+
+function customerStatus(customer) {
+  const m = customerMetrics(customer.id);
+
+  if (!m.orders) return "Novo cliente";
+
+  const days = m.last
+    ? Math.floor((Date.now() - new Date(m.last)) / 86400000)
+    : 0;
+
+  if (m.orders >= 5 || m.total >= 500) return "Cliente VIP";
+  if (days >= db.settings.inactiveDays) return "Cliente inativo";
+  if (days >= db.settings.riskDays) return "Cliente em risco";
+  if (m.orders >= 2) return "Cliente recorrente";
+
+  return "Primeira compra";
+}
+
+function statusBadge(status) {
+  const map = {
+    "Cliente VIP": "badge-yellow",
+    "Cliente recorrente": "badge-green",
+    "Cliente em risco": "badge-red",
+    "Cliente inativo": "badge-red",
+    "Primeira compra": "badge-blue",
+    "Novo cliente": ""
+  };
+
+  return `<span class="badge ${map[status] || ""}">${escapeHTML(status)}</span>`;
+}
+
+function emptyState(title, text, button = "") {
+  return `
+    <div class="empty">
+      <div class="empty-icon">＋</div>
+      <h3>${escapeHTML(title)}</h3>
+      <p>${escapeHTML(text)}</p>
+      ${button ? `<div style="margin-top:16px">${button}</div>` : ""}
+    </div>
+  `;
+}
+
+/* =========================================================
+   NAVIGATION
+========================================================= */
+
+const pageNames = {
+  dashboard: "Dashboard",
+  customers: "Clientes",
+  segments: "Segmentos",
+  pipeline: "Pipeline",
+  followups: "Follow-ups",
+  orders: "Pedidos",
+  products: "Produtos",
+  coupons: "Cupons",
+  campaigns: "Campanhas",
+  whatsapp: "WhatsApp",
+  loyalty: "Fidelidade",
+  reports: "Relatórios",
+  settings: "Configurações"
+};
+
+document.querySelectorAll(".nav button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentPage = btn.dataset.page;
+
+    document.querySelectorAll(".nav button")
+      .forEach(x => x.classList.remove("active"));
+
+    btn.classList.add("active");
+
+    document.getElementById("sidebar").classList.remove("open");
+
+    render();
+  });
+});
+
+document.getElementById("mobileMenu").onclick = () => {
+  document.getElementById("sidebar").classList.toggle("open");
+};
+
+function render() {
+  document.getElementById("pageTitle").textContent = pageNames[currentPage];
+
+  const pages = {
+    dashboard: renderDashboard,
+    customers: renderCustomers,
+    segments: renderSegments,
+    pipeline: renderPipeline,
+    followups: renderFollowups,
+    orders: renderOrders,
+    products: renderProducts,
+    coupons: renderCoupons,
+    campaigns: renderCampaigns,
+    whatsapp: renderWhatsapp,
+    loyalty: renderLoyalty,
+    reports: renderReports,
+    settings: renderSettings
+  };
+
+  document.getElementById("content").innerHTML = pages[currentPage]();
+  bindPageEvents();
+}
+
+/* =========================================================
+   DASHBOARD
+========================================================= */
+
+function getDashboardMetrics() {
+  const orders = db.orders.filter(o => o.status !== "Cancelado");
+
+  const revenue = orders.reduce((sum,o) => sum + Number(o.total || 0), 0);
+
+  const newCustomers = db.customers.filter(c => {
+    const m = customerMetrics(c.id);
+    return m.orders === 1;
+  }).length;
+
+  const recurring = db.customers.filter(c => {
+    const m = customerMetrics(c.id);
+    return m.orders >= 2;
+  }).length;
+
+  return {
+    revenue,
+    orders: orders.length,
+    average: orders.length ? revenue / orders.length : 0,
+    customers: db.customers.length,
+    newCustomers,
+    recurring
+  };
+}
+
+function renderDashboard() {
+  const m = getDashboardMetrics();
+
+  return `
+    <div class="page-head">
+      <div>
+        <h1>Visão geral</h1>
+        <p>Os indicadores abaixo são calculados exclusivamente pelos dados cadastrados.</p>
+      </div>
+
+      <div class="periods">
+        <button class="active">Hoje</button>
+        <button>7 dias</button>
+        <button>30 dias</button>
+        <button>Este mês</button>
+      </div>
+    </div>
+
+    <div class="metrics">
+      ${metricCard("Faturamento", money(m.revenue), "▰")}
+      ${metricCard("Pedidos", m.orders, "▤")}
+      ${metricCard("Ticket médio", money(m.average), "◆")}
+      ${metricCard("Clientes", m.customers, "♙")}
+      ${metricCard("Clientes novos", m.newCustomers, "+")}
+      ${metricCard("Recorrentes", m.recurring, "↻")}
+    </div>
+
+    <div class="charts">
+      <div class="card">
+        <div class="card-head">
+          <h3>Faturamento ao longo do tempo</h3>
+          <span class="badge">Dados reais</span>
+        </div>
+        <div class="card-body">
+          ${
+            db.orders.length
+            ? `<canvas id="salesChart"></canvas>`
+            : emptyState(
+                "Ainda não existem vendas",
+                "Cadastre pedidos reais para visualizar a evolução do faturamento."
+              )
+          }
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Produtos mais vendidos</h3>
+        </div>
+        <div class="card-body">
+          ${renderTopProducts()}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Formas de pagamento</h3>
+        </div>
+        <div class="card-body">
+          ${renderPayments()}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Clientes por estágio</h3>
+        </div>
+        <div class="card-body">
+          ${renderCustomerStages()}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function metricCard(label,value,icon) {
+  return `
+    <div class="metric">
+      <div class="metric-top">
+        <span>${label}</span>
+        <div class="metric-icon">${icon}</div>
+      </div>
+      <div class="metric-value">${value}</div>
+      <div class="metric-sub">Calculado automaticamente</div>
+    </div>
+  `;
+}
+
+function renderTopProducts() {
+  const counts = {};
+
+  db.orders
+    .filter(o => o.status !== "Cancelado")
+    .forEach(o => {
+      (o.items || []).forEach(item => {
+        counts[item.productId] = (counts[item.productId] || 0) + Number(item.quantity || 0);
+      });
+    });
+
+  const rows = Object.entries(counts)
+    .map(([productId, quantity]) => ({
+      product: db.products.find(p => p.id === productId),
+      quantity
+    }))
+    .filter(x => x.product)
+    .sort((a,b) => b.quantity - a.quantity)
+    .slice(0,5);
+
+  if (!rows.length) {
+    return emptyState(
+      "Sem dados suficientes",
+      "Os produtos mais vendidos aparecerão após os primeiros pedidos."
+    );
+  }
+
+  return rows.map((x,i) => `
+    <div style="
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:11px 0;
+      border-bottom:1px solid #252a30;
+    ">
+      <div style="display:flex;gap:10px;align-items:center">
+        <strong style="color:#555d67">${i+1}</strong>
+        <span>${escapeHTML(x.product.name)}</span>
+      </div>
+      <span class="badge badge-yellow">${x.quantity} un.</span>
+    </div>
+  `).join("");
+}
+
+function renderPayments() {
+  const counts = {};
+
+  db.orders
+    .filter(o => o.status !== "Cancelado")
+    .forEach(o => {
+      const key = o.payment || "Não informado";
+      counts[key] = (counts[key] || 0) + 1;
+    });
+
+  const rows = Object.entries(counts);
+
+  if (!rows.length) {
+    return emptyState(
+      "Sem pagamentos",
+      "As formas de pagamento aparecerão aqui quando existirem pedidos."
+    );
+  }
+
+  const total = rows.reduce((a,[,v]) => a+v,0);
+
+  return rows.map(([name,value]) => `
+    <div style="margin-bottom:14px">
+      <div style="
+        display:flex;
+        justify-content:space-between;
+        font-size:11px;
+        margin-bottom:5px
+      ">
+        <span>${escapeHTML(name)}</span>
+        <span style="color:#858c95">${value} (${Math.round(value/total*100)}%)</span>
+      </div>
+      <div style="height:7px;background:#282d33;border-radius:20px;overflow:hidden">
+        <div style="
+          width:${value/total*100}%;
+          height:100%;
+          background:var(--yellow);
+        "></div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderCustomerStages() {
+  if (!db.customers.length) {
+    return emptyState(
+      "Nenhum cliente",
+      "Cadastre seu primeiro cliente para construir sua base de CRM."
+    );
+  }
+
+  const stages = {};
+
+  db.customers.forEach(c => {
+    const s = customerStatus(c);
+    stages[s] = (stages[s] || 0) + 1;
+  });
+
+  return Object.entries(stages).map(([s,v]) => `
+    <div style="
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:9px 0;
+      border-bottom:1px solid #252a30;
+    ">
+      ${statusBadge(s)}
+      <strong>${v}</strong>
+    </div>
+  `).join("");
+}
+
+/* =========================================================
+   CLIENTES
+========================================================= */
+
+function renderCustomers() {
+  return `
+    <div class="page-head">
+      <div>
+        <h1>Clientes</h1>
+        <p>Base de clientes e histórico comercial.</p>
+      </div>
+
+      <button class="btn btn-primary" onclick="openCustomerModal()">
+        + Adicionar cliente
+      </button>
+    </div>
+
+    <div class="filters">
+      <input
+        id="customerSearch"
+        placeholder="Buscar por nome, telefone ou e-mail..."
+        style="max-width:380px"
+      />
+
+      <select id="customerStatusFilter" style="max-width:210px">
+        <option value="">Todos os status</option>
+        <option>Novo cliente</option>
+        <option>Primeira compra</option>
+        <option>Cliente recorrente</option>
+        <option>Cliente VIP</option>
+        <option>Cliente em risco</option>
+        <option>Cliente inativo</option>
+      </select>
+    </div>
+
+    <div class="table-card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Status</th>
+              <th>Pedidos</th>
+              <th>Total gasto</th>
+              <th>Ticket médio</th>
+              <th>Última compra</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="customersTable">
+            ${customersRows()}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function customersRows(search="",filter="") {
+  let customers = [...db.customers];
+
+  if (search) {
+    const s = search.toLowerCase();
+
+    customers = customers.filter(c =>
+      [c.name,c.phone,c.email]
+        .some(v => String(v || "").toLowerCase().includes(s))
+    );
+  }
+
+  if (filter) {
+    customers = customers.filter(c => customerStatus(c) === filter);
+  }
+
+  if (!customers.length) {
+    return `
+      <tr>
+        <td colspan="7">
+          ${emptyState(
+            db.customers.length ? "Nenhum cliente encontrado" : "Nenhum cliente cadastrado",
+            db.customers.length
+              ? "Tente alterar os filtros de busca."
+              : "Comece adicionando seu primeiro cliente.",
+            !db.customers.length
+              ? `<button class="btn btn-primary" onclick="openCustomerModal()">+ Adicionar cliente</button>`
+              : ""
+          )}
+        </td>
+      </tr>
+    `;
+  }
+
+  return customers.map(c => {
+    const m = customerMetrics(c.id);
+
+    return `
+      <tr>
+        <td>
+          <div class="customer-name">${escapeHTML(c.name)}</div>
+          <div class="customer-phone">${escapeHTML(c.phone || "Sem telefone")}</div>
+        </td>
+
+        <td>${statusBadge(customerStatus(c))}</td>
+
+        <td>${m.orders}</td>
+        <td>${money(m.total)}</td>
+        <td>${money(m.average)}</td>
+        <td>${dateBR(m.last)}</td>
+
+        <td>
+          <div class="row-actions">
+            <button class="icon-btn" title="Editar"
+              onclick="openCustomerModal('${c.id}')">✎</button>
+
+            <button class="icon-btn" title="WhatsApp"
+              onclick="openCustomerWhatsApp('${c.id}')">◌</button>
+
+            <button class="icon-btn" title="Excluir"
+              onclick="deleteCustomer('${c.id}')">×</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function openCustomerModal(customerId=null) {
+  editingId = customerId;
+
+  const c = customerId
+    ? db.customers.find(x => x.id === customerId)
+    : {};
+
+  modalType = "customer";
+
+  openModal(
+    customerId ? "Editar cliente" : "Novo cliente",
+    `
+      <div class="form-grid">
+        ${field("Nome *","name",c.name || "")}
+        ${field("Telefone","phone",c.phone || "")}
+        ${field("WhatsApp","whatsapp",c.whatsapp || c.phone || "")}
+        ${field("E-mail","email",c.email || "")}
+        ${field("Data de nascimento","birthdate",c.birthdate || "","date")}
+        ${field("CEP","zip",c.zip || "")}
+        ${field("Endereço","address",c.address || "")}
+        ${field("Bairro","neighborhood",c.neighborhood || "")}
+        ${field("Cidade","city",c.city || "")}
+        ${field("Origem","source",c.source || "")}
+        ${field("Tags","tags",c.tags || "")}
+
+        <div class="field full">
+          <label>Observações</label>
+          <textarea name="notes">${escapeHTML(c.notes || "")}</textarea>
+        </div>
+      </div>
+    `
+  );
+}
+
+/* =========================================================
+   PRODUTOS
+========================================================= */
+
+function renderProducts() {
+  return `
+    <div class="page-head">
+      <div>
+        <h1>Produtos</h1>
+        <p>Catálogo comercial da operação.</p>
+      </div>
+
+      <button class="btn btn-primary" onclick="openProductModal()">
+        + Adicionar produto
+      </button>
+    </div>
+
+    <div class="table-card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th>Categoria</th>
+              <th>Preço</th>
+              <th>Status</th>
+              <th>SKU</th>
+              <th></th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${
+              db.products.length
+              ? db.products.map(p => `
+                <tr>
+                  <td class="customer-name">${escapeHTML(p.name)}</td>
+                  <td>${escapeHTML(p.category || "Outros")}</td>
+                  <td>${money(p.price)}</td>
+                  <td>
+                    <span class="badge ${p.active !== false ? "badge-green" : "badge-red"}">
+                      ${p.active !== false ? "Ativo" : "Inativo"}
+                    </span>
+                  </td>
+                  <td>${escapeHTML(p.sku || "—")}</td>
+                  <td>
+                    <div class="row-actions">
+                      <button class="icon-btn" onclick="openProductModal('${p.id}')">✎</button>
+                      <button class="icon-btn" onclick="deleteProduct('${p.id}')">×</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join("")
+              : `
+                <tr>
+                  <td colspan="6">
+                    ${emptyState(
+                      "Nenhum produto cadastrado",
+                      "Cadastre os produtos reais da DIGS para começar a registrar pedidos.",
+                      `<button class="btn btn-primary" onclick="openProductModal()">+ Adicionar produto</button>`
+                    )}
+                  </td>
+                </tr>
+              `
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function openProductModal(productId=null) {
+  editingId = productId;
+  modalType = "product";
+
+  const p = productId
+    ? db.products.find(x => x.id === productId)
+    : {};
+
+  openModal(
+    productId ? "Editar produto" : "Novo produto",
+    `
+      <div class="form-grid">
+        ${field("Nome *","name",p.name || "")}
+
+        <div class="field">
+          <label>Categoria</label>
+          <select name="category">
+            ${["Pizza","Esfiha","Salgados","Bebidas","Combos","Outros"]
+              .map(x => `<option ${p.category === x ? "selected" : ""}>${x}</option>`)
+              .join("")}
+          </select>
+        </div>
+
+        ${field("Preço *","price",p.price || "","number","min=\"0\" step=\"0.01\"")}
+        ${field("SKU","sku",p.sku || "")}
+
+        <div class="field full">
+          <label>Descrição</label>
+          <textarea name="description">${escapeHTML(p.description || "")}</textarea>
+        </div>
+
+        <div class="field">
+          <label>Status</label>
+          <select name="active">
+            <option value="true" ${p.active !== false ? "selected" : ""}>Ativo</option>
+            <option value="false" ${p.active === false ? "selected" : ""}>Inativo</option>
+          </select>
+        </div>
+      </div>
+    `
+  );
+}
+
+/* =========================================================
+   PEDIDOS
+========================================================= */
+
+function renderOrders() {
+  return `
+    <div class="page-head">
+      <div>
+        <h1>Pedidos</h1>
+        <p>Pedidos reais alimentam automaticamente o CRM e os indicadores.</p>
+      </div>
+
+      <button class="btn btn-primary" onclick="openOrderModal()">
+        + Adicionar pedido
+      </button>
+    </div>
+
+    <div class="table-card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Cliente</th>
+              <th>Itens</th>
+              <th>Pagamento</th>
+              <th>Status</th>
+              <th>Total</th>
+              <th></th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${
+              db.orders.length
+              ? [...db.orders].reverse().map(o => {
+                  const customer = db.customers.find(c => c.id === o.customerId);
+
+                  return `
+                    <tr>
+                      <td>${dateBR(o.date)}</td>
+                      <td>${escapeHTML(customer?.name || "Cliente removido")}</td>
+                      <td>${(o.items || []).reduce((a,b)=>a+Number(b.quantity||0),0)}</td>
+                      <td>${escapeHTML(o.payment || "—")}</td>
+                      <td>${orderBadge(o.status)}</td>
+                      <td><strong>${money(o.total)}</strong></td>
+                      <td>
+                        <div class="row-actions">
+                          <button class="icon-btn" onclick="openOrderModal('${o.id}')">✎</button>
+                          <button class="icon-btn" onclick="deleteOrder('${o.id}')">×</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")
+              : `
+                <tr>
+                  <td colspan="7">
+                    ${emptyState(
+                      "Ainda não existem pedidos",
+                      "Os pedidos cadastrados aparecerão aqui.",
+                      db.customers.length && db.products.length
+                        ? `<button class="btn btn-primary" onclick="openOrderModal()">+ Adicionar pedido</button>`
+                        : ""
+                    )}
+                  </td>
+                </tr>
+              `
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function orderBadge(status) {
+  const cls = {
+    "Entregue": "badge-green",
+    "Cancelado": "badge-red",
+    "Saiu para entrega": "badge-blue",
+    "Em preparação": "badge-yellow"
+  }[status] || "";
+
+  return `<span class="badge ${cls}">${escapeHTML(status || "Recebido")}</span>`;
+}
+
+function openOrderModal(orderId=null) {
+  if (!db.customers.length || !db.products.length) {
+    toast("Cadastre pelo menos um cliente e um produto antes de criar um pedido.");
+    return;
+  }
+
+  editingId = orderId;
+  modalType = "order";
+
+  const o = orderId ? db.orders.find(x => x.id === orderId) : {};
+
+  openModal(
+    orderId ? "Editar pedido" : "Novo pedido",
+    `
+      <div class="form-grid">
+        <div class="field full">
+          <label>Cliente *</label>
+          <select name="customerId" required>
+            <option value="">Selecione...</option>
+            ${db.customers.map(c => `
+              <option value="${c.id}" ${o.customerId === c.id ? "selected" : ""}>
+                ${escapeHTML(c.name)}
+              </option>
+            `).join("")}
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Produto *</label>
+          <select name="productId" id="orderProduct">
+            ${db.products.filter(p => p.active !== false).map(p => `
+              <option value="${p.id}">${escapeHTML(p.name)} — ${money(p.price)}</option>
+            `).join("")}
+          </select>
+        </div>
+
+        ${field("Quantidade","quantity",1,"number","min=\"1\"")}
+
+        ${field("Desconto","discount",o.discount || 0,"number","min=\"0\" step=\"0.01\"")}
+        ${field("Taxa de entrega","deliveryFee",o.deliveryFee || 0,"number","min=\"0\" step=\"0.01\"")}
+
+        <div class="field">
+          <label>Forma de pagamento</label>
+          <select name="payment">
+            ${["Pix","Cartão","Dinheiro","Vale","Outro"]
+              .map(x => `<option ${o.payment === x ? "selected" : ""}>${x}</option>`)
+              .join("")}
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Status</label>
+          <select name="status">
+            ${["Recebido","Em preparação","Saiu para entrega","Entregue","Cancelado"]
+              .map(x => `<option ${o.status === x ? "selected" : ""}>${x}</option>`)
+              .join("")}
+          </select>
+        </div>
+
+        ${field("Data","date",o.date || new Date().toISOString().slice(0,10),"date")}
+
+        <div class="field full">
+          <label>Observações</label>
+          <textarea name="notes">${escapeHTML(o.notes || "")}</textarea>
+        </div>
+
+        <div class="full" style="
+          background:#101317;
+          border:1px solid var(--border);
+          border-radius:9px;
+          padding:13px;
+        ">
+          <div style="display:flex;justify-content:space-between;color:#a7aeb7;font-size:12px;margin-bottom:6px">
+            <span>Subtotal</span>
+            <strong id="orderSubtotal">${money(o.subtotal || 0)}</strong>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;color:#a7aeb7;font-size:12px;margin-bottom:6px">
+            <span>Desconto</span>
+            <strong id="orderDiscount">${money(o.discount || 0)}</strong>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;color:#a7aeb7;font-size:12px;margin-bottom:6px">
+            <span>Entrega</span>
+            <strong id="orderDelivery">${money(o.deliveryFee || 0)}</strong>
+          </div>
+
+          <div style="
+            display:flex;
+            justify-content:space-between;
+            margin-top:10px;
+            padding-top:10px;
+            border-top:1px solid var(--border)
+          ">
+            <strong>Total</strong>
+            <strong id="orderTotal" style="color:var(--yellow);font-size:18px">
+              ${money(o.total || 0)}
+            </strong>
+          </div>
+        </div>
+      </div>
+    `
+  );
+
+  calculateOrder();
+}
+
+function calculateOrder() {
+  const productId = document.querySelector('[name="productId"]')?.value;
+  const quantity = Number(document.querySelector('[name="quantity"]')?.value || 0);
+  const discount = Number(document.querySelector('[name="discount"]')?.value || 0);
+  const delivery = Number(document.querySelector('[name="deliveryFee"]')?.value || 0);
+
+  const product = db.products.find(p => p.id === productId);
+
+  const subtotal = Number(product?.price || 0) * quantity;
+  const total = Math.max(0, subtotal - discount + delivery);
+
+  const set = (id,value) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = money(value);
+  };
+
+  set("orderSubtotal", subtotal);
+  set("orderDiscount", discount);
+  set("orderDelivery", delivery);
+  set("orderTotal", total);
+}
+
+/* =========================================================
+   SEGMENTOS
+========================================================= */
+
+function renderSegments() {
+  const vip = db.customers.filter(c => customerStatus(c) === "Cliente VIP");
+  const inactive = db.customers.filter(c => customerStatus(c) === "Cliente inativo");
+  const risk = db.customers.filter(c => customerStatus(c) === "Cliente em risco");
+  const oneOrder = db.customers.filter(c => customerMetrics(c.id).orders === 1);
+
+  return `
+    <div class="page-head">
+      <div>
+        <h1>Segmentos</h1>
+        <p>Segmentações calculadas automaticamente a partir do CRM.</p>
+      </div>
+    </div>
+
+    <div class="metrics">
+      ${metricCard("Clientes VIP",vip.length,"★")}
+      ${metricCard("Inativos",inactive.length,"⌛")}
+      ${metricCard("Em risco",risk.length,"!")}
+      ${metricCard("1 pedido",oneOrder.length,"1")}
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Segmentos disponíveis</h3>
+      </div>
+
+      <div class="card-body">
+        ${segmentRow("Clientes VIP","5+ pedidos ou R$500+ gastos",vip.length)}
+        ${segmentRow("Clientes inativos",`${db.settings.inactiveDays}+ dias sem comprar`,inactive.length)}
+        ${segmentRow("Clientes em risco",`${db.settings.riskDays}+ dias sem comprar`,risk.length)}
+        ${segmentRow("Apenas 1 pedido","Clientes que compraram uma única vez",oneOrder.length)}
+      </div>
+    </div>
+  `;
+}
+
+function segmentRow(name,desc,count) {
+  return `
+    <div style="
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+      padding:16px 0;
+      border-bottom:1px solid var(--border);
+    ">
+      <div>
+        <strong>${escapeHTML(name)}</strong>
+        <div style="color:var(--muted);font-size:11px;margin-top:4px">${escapeHTML(desc)}</div>
+      </div>
+      <span class="badge badge-yellow">${count} clientes</span>
+    </div>
+  `;
+}
+
+/* =========================================================
+   PIPELINE
+========================================================= */
+
+function renderPipeline() {
+  const stages = [
+    "Novo cliente",
+    "Primeira compra",
+    "Cliente recorrente",
+    "Cliente VIP",
+    "Cliente em risco",
+    "Cliente inativo"
+  ];
+
+  return `
+    <div class="page-head">
+      <div>
+        <h1>Pipeline CRM</h1>
+        <p>Estágio determinado pelo comportamento real de compra.</p>
+      </div>
+    </div>
+
+    <div class="pipeline">
+      ${stages.map(stage => {
+        const customers = db.customers.filter(c => customerStatus(c) === stage);
+
+        return `
+          <div class="pipeline-column">
+            <div class="pipeline-title">
+              <span>${stage}</span>
+              <span class="pipeline-count">${customers.length}</span>
+            </div>
+
+            ${
+              customers.length
+              ? customers.map(c => `
+                  <div class="pipeline-card">
+                    <strong>${escapeHTML(c.name)}</strong>
+                    <small>${customerMetrics(c.id).orders} pedidos · ${money(customerMetrics(c.id).total)}</small>
+                  </div>
+                `).join("")
+              : `
+                <div style="
+                  color:#535b64;
+                  font-size:10px;
+                  padding:20px 5px;
+                  text-align:center
+                ">
+                  Nenhum cliente
+                </div>
+              `
+            }
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+/* =========================================================
+   FOLLOW UPS
+========================================================= */
+
+function renderFollowups() {
+  return `
+    <div class="page-head">
+      <div>
+        <h1>Follow-ups</h1>
+        <p>Organize os próximos contatos do relacionamento.</p>
+      </div>
+
+      <button class="btn btn-primary" onclick="openFollowupModal()">
+        + Novo follow-up
+      </button>
+    </div>
+
+    <div class="table-card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Cliente</th>
+              <th>Motivo</th>
+              <th>Observação</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${
+              db.followups.length
+              ? db.followups.map(f => {
+                const c = db.customers.find(x => x.id === f.customerId);
+
+                return `
+                  <tr>
+                    <td>${dateBR(f.date)} ${escapeHTML(f.time || "")}</td>
+                    <td>${escapeHTML(c?.name || "—")}</td>
+                    <td>${escapeHTML(f.reason)}</td>
+                    <td>${escapeHTML(f.notes || "—")}</td>
+                    <td>
+                      <span class="badge ${f.status === "Concluído" ? "badge-green" : ""}">
+                        ${escapeHTML(f.status)}
+                      </span>
+                    </td>
+                    <td>
+                      <button class="icon-btn" onclick="deleteFollowup('${f.id}')">×</button>
+                    </td>
+                  </tr>
+                `;
+              }).join("")
+              : `
+                <tr>
+                  <td colspan="6">
+                    ${emptyState(
+                      "Nenhum follow-up",
+                      "Crie tarefas para organizar o relacionamento com seus clientes.",
+                      `<button class="btn btn-primary" onclick="openFollowupModal()">+ Novo follow-up</button>`
+                    )}
+                  </td>
+                </tr>
+              `
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function openFollowupModal() {
+  if (!db.customers.length) {
+    toast("Cadastre um cliente primeiro.");
+    return;
+  }
+
+  modalType = "followup";
+  editingId = null;
+
+  openModal(
+    "Novo follow-up",
+    `
+      <div class="form-grid">
+        <div class="field full">
+          <label>Cliente *</label>
+          <select name="customerId" required>
+            ${db.customers.map(c => `
+              <option value="${c.id}">${escapeHTML(c.name)}</option>
+            `).join("")}
+          </select>
+        </div>
+
+        ${field("Data","date",new Date().toISOString().slice(0,10),"date")}
+        ${field("Horário","time","10:00","time")}
+
+        <div class="field">
+          <label>Motivo</label>
+          <select name="reason">
+            <option>Recuperar cliente inativo</option>
+            <option>Pós-venda</option>
+            <option>Aniversário</option>
+            <option>Cliente VIP</option>
+            <option>Retorno</option>
+            <option>Outro</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Status</label>
+          <select name="status">
+            <option>Pendente</option>
+            <option>Concluído</option>
+            <option>Cancelado</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label>Observação</label>
+          <textarea name="notes"></textarea>
+        </div>
+      </div>
+    `
+  );
+}
+
+/* =========================================================
+   CUPONS
+========================================================= */
+
+function renderCoupons() {
+  return `
+    <div class="page-head">
+      <div>
+        <h1>Cupons</h1>
+        <p>Cadastre regras de desconto para futuras campanhas.</p>
+      </div>
+
+      <button class="btn btn-primary" onclick="openCouponModal()">
+        + Novo cupom
+      </button>
+    </div>
+
+    <div class="table-card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Tipo</th>
+              <th>Valor</th>
+              <th>Período</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${
+              db.coupons.length
+              ? db.coupons.map(c => `
+                <tr>
+                  <td><strong>${escapeHTML(c.code)}</strong></td>
+                  <td>${escapeHTML(c.type)}</td>
+                  <td>${c.type === "Percentual" ? c.value+"%" : money(c.value)}</td>
+                  <td>${dateBR(c.start)} → ${dateBR(c.end)}</td>
+                  <td><span class="badge ${c.active ? "badge-green" : ""}">${c.active ? "Ativo" : "Inativo"}</span></td>
+                  <td><button class="icon-btn" onclick="deleteCoupon('${c.id}')">×</button></td>
+                </tr>
+              `).join("")
+              : `
+                <tr>
+                  <td colspan="6">
+                    ${emptyState(
+                      "Nenhum cupom criado",
+                      "Crie seu primeiro cupom para estruturar campanhas comerciais."
+                    )}
+                  </td>
+                </tr>
+              `
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function openCouponModal() {
+  modalType = "coupon";
+  editingId = null;
+
+  openModal(
+    "Novo cupom",
+    `
+      <div class="form-grid">
+        ${field("Código *","code","","text")}
+        <div class="field">
+          <label>Tipo</label>
+          <select name="type">
+            <option>Percentual</option>
+            <option>Valor fixo</option>
+            <option>Frete grátis</option>
+          </select>
+        </div>
+
+        ${field("Valor","value",0,"number","min=\"0\" step=\"0.01\"")}
+        ${field("Valor mínimo","minimum",0,"number","min=\"0\" step=\"0.01\"")}
+        ${field("Início","start",new Date().toISOString().slice(0,10),"date")}
+        ${field("Fim","end",new Date().toISOString().slice(0,10),"date")}
+      </div>
+    `
+  );
+}
+
+/* =========================================================
+   CAMPANHAS
+========================================================= */
+
+function renderCampaigns() {
+  return `
+    <div class="page-head">
+      <div>
+        <h1>Campanhas</h1>
+        <p>Estrutura de CRM preparada para canais externos.</p>
+      </div>
+
+      <button class="btn btn-primary" onclick="openCampaignModal()">
+        + Nova campanha
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        ${db.campaigns.length
+          ? db.campaigns.map(c => `
+            <div style="
+              padding:15px 0;
+              border-bottom:1px solid var(--border);
+              display:flex;
+              justify-content:space-between;
+              gap:20px;
+            ">
+              <div>
+                <strong>${escapeHTML(c.name)}</strong>
+                <div style="font-size:11px;color:var(--muted);margin-top:5px">
+                  ${escapeHTML(c.channel)} · ${dateBR(c.date)}
+                </div>
+              </div>
+
+              <span class="badge">${escapeHTML(c.status)}</span>
+            </div>
+          `).join("")
+          : emptyState(
+              "Nenhuma campanha criada",
+              "Crie campanhas segmentadas sem simular nenhum envio externo.",
+              `<button class="btn btn-primary" onclick="openCampaignModal()">+ Nova campanha</button>`
+            )
+        }
+      </div>
+    </div>
+  `;
+}
+
+function openCampaignModal() {
+  modalType = "campaign";
+
+  openModal(
+    "Nova campanha",
+    `
+      <div class="form-grid">
+        ${field("Nome da campanha *","name","","text")}
+
+        <div class="field">
+          <label>Canal</label>
+          <select name="channel">
+            <option>WhatsApp</option>
+            <option>E-mail</option>
+            <option>SMS</option>
+          </select>
+        </div>
+
+        ${field("Data","date",new Date().toISOString().slice(0,10),"date")}
+
+        <div class="field">
+          <label>Status</label>
+          <select name="status">
+            <option>Rascunho</option>
+            <option>Agendada</option>
+            <option>Integração não configurada</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label>Mensagem</label>
+          <textarea name="message" placeholder="Mensagem da campanha..."></textarea>
+        </div>
+      </div>
+
+      <div style="
+        padding:11px;
+        background:rgba(255,138,0,.08);
+        border:1px solid rgba(255,138,0,.2);
+        border-radius:8px;
+        font-size:11px;
+        color:#ffb36d;
+      ">
+        Nenhum envio será simulado. Sem integração configurada,
+        a campanha permanecerá registrada apenas como planejamento.
+      </div>
+    `
+  );
+}
+
+/* =========================================================
+   WHATSAPP
+========================================================= */
+
+function renderWhatsapp() {
+  return `
+    <div class="page-head">
+      <div>
+        <h1>WhatsApp</h1>
+        <p>Comunicação manual usando os dados reais dos clientes.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Clientes com WhatsApp</h3>
+        <span class="badge">API não configurada</span>
+      </div>
+
+      <div class="card-body">
+        ${
+          db.customers.length
+          ? db.customers.map(c => `
+              <div style="
+                display:flex;
+                justify-content:space-between;
+                align-items:center;
+                gap:15px;
+                padding:13px 0;
+                border-bottom:1px solid var(--border);
+              ">
+                <div>
+                  <strong>${escapeHTML(c.name)}</strong>
+                  <div style="color:var(--muted);font-size:11px;margin-top:3px">
+                    ${escapeHTML(c.whatsapp || c.phone || "Sem número")}
+                  </div>
+                </div>
+
+                <button class="btn btn-small" onclick="openCustomerWhatsApp('${c.id}')">
+                  Abrir WhatsApp
+                </button>
+              </div>
+            `).join("")
+          : emptyState(
+              "Nenhum cliente disponível",
+              "Cadastre clientes com telefone ou WhatsApp para utilizar esta área."
+            )
+        }
+      </div>
+    </div>
+  `;
+}
+
+function openCustomerWhatsApp(customerId) {
+  const c = db.customers.find(x => x.id === customerId);
+
+  if (!c) return;
+
+  const raw = c.whatsapp || c.phone;
+
+  if (!raw) {
+    toast("Este cliente não possui telefone cadastrado.");
+    return;
+  }
+
+  const number = raw.replace(/\D/g,"");
+
+  const message =
+    `Olá, ${c.name}! Tudo bem? ` +
+    `Vimos que faz um tempo desde seu último pedido. ` +
+    `Podemos ajudar com alguma coisa hoje?`;
+
+  window.open(
+    `https://wa.me/55${number}?text=${encodeURIComponent(message)}`,
+    "_blank"
+  );
+}
+
+/* =========================================================
+   FIDELIDADE
+========================================================= */
+
+function renderLoyalty() {
+  const rule = db.settings.loyaltyRule;
+
+  const accounts = db.customers.map(c => {
+    const m = customerMetrics(c.id);
+    return {
+      customer:c,
+      points: Math.floor(m.total / rule)
+    };
+  }).filter(x => x.points > 0);
+
+  return `
+    <div class="page-head">
+      <div>
+        <h1>Fidelidade</h1>
+        <p>Pontos calculados sobre compras reais.</p>
+      </div>
+    </div>
+
+    <div class="metrics">
+      ${metricCard("Regra atual",`1 ponto / R$${rule}`,"★")}
+      ${metricCard("Contas com pontos",accounts.length,"♙")}
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Contas de fidelidade</h3>
+      </div>
+
+      <div class="card-body">
+        ${
+          accounts.length
+          ? accounts.map(x => `
+            <div style="
+              display:flex;
+              justify-content:space-between;
+              padding:13px 0;
+              border-bottom:1px solid var(--border);
+            ">
+              <span>${escapeHTML(x.customer.name)}</span>
+              <strong style="color:var(--yellow)">${x.points} pontos</strong>
+            </div>
+          `).join("")
+          : emptyState(
+              "Nenhum saldo",
+              "Os pontos aparecerão automaticamente quando existirem compras reais."
+            )
+        }
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   RELATÓRIOS
+========================================================= */
+
+function renderReports() {
+  const m = getDashboardMetrics();
+
+  const inactive = db.customers.filter(
+    c => customerStatus(c) === "Cliente inativo"
+  );
+
+  const valuable = [...db.customers]
+    .sort((a,b) => customerMetrics(b.id).total - customerMetrics(a.id).total)
+    .slice(0,10);
+
+  return `
+    <div class="page-head">
+      <div>
+        <h1>Relatórios</h1>
+        <p>Visão comercial derivada exclusivamente da base cadastrada.</p>
+      </div>
+    </div>
+
+    <div class="metrics">
+      ${metricCard("Faturamento",money(m.revenue),"▰")}
+      ${metricCard("Pedidos",m.orders,"▤")}
+      ${metricCard("Ticket médio",money(m.average),"◆")}
+      ${metricCard("Inativos",inactive.length,"⌛")}
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Clientes mais valiosos</h3>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Pedidos</th>
+              <th>Total gasto</th>
+              <th>Ticket médio</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${
+              valuable.length
+              ? valuable.map(c => {
+                const cm = customerMetrics(c.id);
+
+                return `
+                  <tr>
+                    <td class="customer-name">${escapeHTML(c.name)}</td>
+                    <td>${cm.orders}</td>
+                    <td>${money(cm.total)}</td>
+                    <td>${money(cm.average)}</td>
+                  </tr>
+                `;
+              }).join("")
+              : `
+                <tr>
+                  <td colspan="4">
+                    ${emptyState(
+                      "Dados insuficientes",
+                      "Precisamos de clientes e pedidos para gerar este relatório."
+                    )}
+                  </td>
+                </tr>
+              `
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   SETTINGS
+========================================================= */
+
+function renderSettings() {
+  return `
+    <div class="page-head">
+      <div>
+        <h1>Configurações</h1>
+        <p>Regras utilizadas pelo CRM.</p>
+      </div>
+    </div>
+
+    <div class="card" style="max-width:700px">
+      <div class="card-head">
+        <h3>Configurações do CRM</h3>
+      </div>
+
+      <div class="card-body">
+        <div class="field">
+          <label>Dias para considerar cliente inativo</label>
+          <input id="inactiveDays" type="number" min="1" value="${db.settings.inactiveDays}">
+        </div>
+
+        <div class="field">
+          <label>Dias para considerar cliente em risco</label>
+          <input id="riskDays" type="number" min="1" value="${db.settings.riskDays}">
+        </div>
+
+        <div class="field">
+          <label>A cada quantos reais = 1 ponto</label>
+          <input id="loyaltyRule" type="number" min="1" step=".01" value="${db.settings.loyaltyRule}">
+        </div>
+
+        <button class="btn btn-primary" onclick="saveSettings()">
+          Salvar configurações
+        </button>
+      </div>
+    </div>
+
+    <div class="card" style="max-width:700px;margin-top:14px">
+      <div class="card-head">
+        <h3>Dados locais</h3>
+      </div>
+
+      <div class="card-body">
+        <p style="color:var(--muted);font-size:12px;line-height:1.6">
+          Esta versão standalone salva os dados neste navegador usando
+          localStorage. Nenhum dado é enviado para terceiros.
+        </p>
+
+        <div style="margin-top:15px">
+          <button class="btn btn-danger" onclick="resetDatabase()">
+            Apagar todos os dados locais
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   MODAL / FORM
+========================================================= */
+
+function field(label,name,value="",type="text",extra="") {
+  return `
+    <div class="field">
+      <label>${label}</label>
+      <input
+        type="${type}"
+        name="${name}"
+        value="${escapeHTML(value)}"
+        ${extra}
+      />
+    </div>
+  `;
+}
+
+function openModal(title,body) {
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalBody").innerHTML = body;
+  document.getElementById("modal").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("modal").classList.remove("open");
+  document.getElementById("modalBody").innerHTML = "";
+  editingId = null;
+  modalType = null;
+}
+
+document.getElementById("modalForm").addEventListener("submit", e => {
+  e.preventDefault();
+
+  const form = new FormData(e.target);
+  const data = Object.fromEntries(form.entries());
+
+  try {
+    if (modalType === "customer") saveCustomer(data);
+    if (modalType === "product") saveProduct(data);
+    if (modalType === "order") saveOrder(data);
+    if (modalType === "followup") saveFollowup(data);
+    if (modalType === "coupon") saveCoupon(data);
+    if (modalType === "campaign") saveCampaign(data);
+
+    closeModal();
+    saveDB();
+    render();
+  } catch(error) {
+    toast(error.message || "Não foi possível salvar.");
+  }
+});
+
+function saveCustomer(data) {
+  if (!data.name?.trim()) {
+    throw new Error("Nome é obrigatório.");
+  }
+
+  const customer = {
+    id: editingId || id(),
+    name: data.name.trim(),
+    phone: data.phone.trim(),
+    whatsapp: data.whatsapp.trim(),
+    email: data.email.trim(),
+    birthdate: data.birthdate,
+    zip: data.zip.trim(),
+    address: data.address.trim(),
+    neighborhood: data.neighborhood.trim(),
+    city: data.city.trim(),
+    source: data.source.trim(),
+    tags: data.tags.trim(),
+    notes: data.notes.trim()
+  };
+
+  if (editingId) {
+    const index = db.customers.findIndex(c => c.id === editingId);
+    db.customers[index] = customer;
+    toast("Cliente atualizado.");
+  } else {
+    db.customers.push(customer);
+    toast("Cliente cadastrado.");
+  }
+}
+
+function saveProduct(data) {
+  if (!data.name?.trim()) {
+    throw new Error("Nome do produto é obrigatório.");
+  }
+
+  const price = Number(data.price);
+
+  if (!(price > 0)) {
+    throw new Error("O preço deve ser maior que zero.");
+  }
+
+  const product = {
+    id: editingId || id(),
+    name: data.name.trim(),
+    category: data.category,
+    description: data.description.trim(),
+    price,
+    sku: data.sku.trim(),
+    active: data.active !== "false"
+  };
+
+  if (editingId) {
+    const index = db.products.findIndex(p => p.id === editingId);
+    db.products[index] = product;
+    toast("Produto atualizado.");
+  } else {
+    db.products.push(product);
+    toast("Produto cadastrado.");
+  }
+}
+
+function saveOrder(data) {
+  if (!data.customerId) {
+    throw new Error("Selecione um cliente.");
+  }
+
+  const product = db.products.find(p => p.id === data.productId);
+
+  if (!product) {
+    throw new Error("Selecione um produto.");
+  }
+
+  const quantity = Number(data.quantity);
+
+  if (!(quantity > 0)) {
+    throw new Error("Quantidade inválida.");
+  }
+
+  const subtotal = product.price * quantity;
+  const discount = Number(data.discount || 0);
+  const deliveryFee = Number(data.deliveryFee || 0);
+  const total = Math.max(0, subtotal - discount + deliveryFee);
+
+  const order = {
+    id: editingId || id(),
+    customerId: data.customerId,
+    items: [{
+      productId: product.id,
+      quantity,
+      price: product.price
+    }],
+    subtotal,
+    discount,
+    deliveryFee,
+    total,
+    payment: data.payment,
+    status: data.status,
+    date: data.date,
+    notes: data.notes.trim()
+  };
+
+  if (editingId) {
+    const index = db.orders.findIndex(o => o.id === editingId);
+    db.orders[index] = order;
+    toast("Pedido atualizado.");
+  } else {
+    db.orders.push(order);
+    toast("Pedido cadastrado. CRM atualizado.");
+  }
+}
+
+function saveFollowup(data) {
+  db.followups.push({
+    id:id(),
+    customerId:data.customerId,
+    date:data.date,
+    time:data.time,
+    reason:data.reason,
+    notes:data.notes.trim(),
+    status:data.status
+  });
+
+  toast("Follow-up criado.");
+}
+
+function saveCoupon(data) {
+  if (!data.code?.trim()) {
+    throw new Error("Código do cupom é obrigatório.");
+  }
+
+  db.coupons.push({
+    id:id(),
+    code:data.code.trim().toUpperCase(),
+    type:data.type,
+    value:Number(data.value || 0),
+    minimum:Number(data.minimum || 0),
+    start:data.start,
+    end:data.end,
+    active:true
+  });
+
+  toast("Cupom criado.");
+}
+
+function saveCampaign(data) {
+  db.campaigns.push({
+    id:id(),
+    name:data.name.trim(),
+    channel:data.channel,
+    date:data.date,
+    status:data.status,
+    message:data.message.trim()
+  });
+
+  toast("Campanha registrada. Nenhum envio foi simulado.");
+}
+
+/* =========================================================
+   DELETE
+========================================================= */
+
+function deleteCustomer(customerId) {
+  const c = db.customers.find(x => x.id === customerId);
+
+  if (!confirm(`Excluir ${c?.name || "este cliente"}?`)) return;
+
+  db.customers = db.customers.filter(c => c.id !== customerId);
+  saveDB();
+  render();
+  toast("Cliente removido.");
+}
+
+function deleteProduct(productId) {
+  const product = db.products.find(p => p.id === productId);
+
+  if (!confirm(`Excluir ${product?.name || "este produto"}?`)) return;
+
+  db.products = db.products.filter(p => p.id !== productId);
+  saveDB();
+  render();
+  toast("Produto removido.");
+}
+
+function deleteOrder(orderId) {
+  if (!confirm("Excluir este pedido?")) return;
+
+  db.orders = db.orders.filter(o => o.id !== orderId);
+  saveDB();
+  render();
+  toast("Pedido removido.");
+}
+
+function deleteFollowup(id) {
+  if (!confirm("Excluir este follow-up?")) return;
+
+  db.followups = db.followups.filter(x => x.id !== id);
+  saveDB();
+  render();
+}
+
+function deleteCoupon(id) {
+  if (!confirm("Excluir este cupom?")) return;
+
+  db.coupons = db.coupons.filter(x => x.id !== id);
+  saveDB();
+  render();
+}
+
+function resetDatabase() {
+  if (!confirm(
+    "ATENÇÃO: isso apagará todos os clientes, produtos, pedidos e configurações deste navegador. Continuar?"
+  )) return;
+
+  db = structuredClone(defaultDB);
+  saveDB();
+  render();
+  toast("Dados locais apagados.");
+}
+
+/* =========================================================
+   SETTINGS
+========================================================= */
+
+function saveSettings() {
+  const inactiveDays = Number(document.getElementById("inactiveDays").value);
+  const riskDays = Number(document.getElementById("riskDays").value);
+  const loyaltyRule = Number(document.getElementById("loyaltyRule").value);
+
+  if (inactiveDays < 1 || riskDays < 1 || loyaltyRule <= 0) {
+    toast("Informe valores válidos.");
+    return;
+  }
+
+  db.settings.inactiveDays = inactiveDays;
+  db.settings.riskDays = riskDays;
+  db.settings.loyaltyRule = loyaltyRule;
+
+  saveDB();
+  render();
+
+  toast("Configurações salvas.");
+}
+
+/* =========================================================
+   PAGE EVENTS
+========================================================= */
+
+function bindPageEvents() {
+  const search = document.getElementById("customerSearch");
+  const filter = document.getElementById("customerStatusFilter");
+
+  if (search) {
+    const update = () => {
+      document.getElementById("customersTable").innerHTML =
+        customersRows(search.value, filter.value);
+    };
+
+    search.addEventListener("input", update);
+    filter.addEventListener("change", update);
+  }
+
+  const product = document.getElementById("orderProduct");
+
+  if (product) {
+    document.querySelector('[name="quantity"]')
+      ?.addEventListener("input", calculateOrder);
+
+    document.querySelector('[name="discount"]')
+      ?.addEventListener("input", calculateOrder);
+
+    document.querySelector('[name="deliveryFee"]')
+      ?.addEventListener("input", calculateOrder);
+
+    product.addEventListener("change", calculateOrder);
+  }
+}
+
+/* =========================================================
+   TOAST
+========================================================= */
+
+let toastTimer;
+
+function toast(message) {
+  const el = document.getElementById("toast");
+
+  el.textContent = message;
+  el.classList.add("show");
+
+  clearTimeout(toastTimer);
+
+  toastTimer = setTimeout(() => {
+    el.classList.remove("show");
+  }, 2800);
+}
+
+/* =========================================================
+   START
+========================================================= */
+
+render();
+</script>
+
+</body>
+</html>
